@@ -1,0 +1,498 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum Role {
+  CHEF_SERVICE
+  CHEF_BUREAU
+  CHEF_BRIGADE
+  AGENT
+}
+
+enum TypeMission {
+  PLAINTE        // شكوى
+  ORDRE_MINISTERE // أمر من الوزارة
+  ROUTINE        // مراقبة عادية
+}
+
+enum StatutMission {
+  EN_ATTENTE
+  EN_COURS
+  TERMINEE
+  ANNULEE
+}
+
+enum TypeActivite {
+  BOUCHERIE
+  PATISSERIE
+  FRUITS_LEGUMES
+  EPICERIE
+  PHARMACIE
+  VETEMENTS
+  PAPETERIE
+  RESTAURANT
+  CAFE
+  MATERIAUX_CONSTRUCTION
+  ELECTRONIQUE
+  AUTRE
+}
+
+enum NatureControle {
+  PRIX
+  QUALITE
+  AFFICHAGE
+  REGISTRE_COMMERCE
+  FACTURE
+  HYGIENE
+  CONCURRENCE
+  AUTRE
+}
+
+enum ResultatControle {
+  CONFORME
+  NON_CONFORME
+  AVERTISSEMENT
+}
+
+enum TypeViolation {
+  PRIX_EXCESSIF
+  PRIX_NON_AFFICHE
+  QUALITE_INSUFFISANTE
+  FACTURE_ABSENTE
+  RC_ABSENT
+  PRATIQUE_TROMPEUSE
+  CONCURRENCE_DELOYALE
+  HYGIENE
+  AUTRE
+}
+
+enum GraviteViolation {
+  LEGERE
+  MOYENNE
+  GRAVE
+}
+
+enum StatutViolation {
+  EN_COURS
+  PV_ETABLI
+  TRANSMIS
+  CLOTURE
+}
+
+enum StatutJuridique {
+  ETABLI
+  TRANSMIS_PARQUET
+  EN_JUGEMENT
+  CLOTURE
+}
+
+enum PeriodeSensible {
+  RAMADAN
+  RENTREE_SCOLAIRE
+  FETES_NATIONALES
+  ETE
+  NORMALE
+}
+
+// ─────────────────────────────────────────────
+// UTILISATEURS
+// ─────────────────────────────────────────────
+
+model Utilisateur {
+  id          String   @id @default(uuid())
+  nom         String
+  prenom      String
+  email       String   @unique
+  motDePasse  String
+  role        Role
+  telephone   String?
+  actif       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  agent          Agent?
+  bureauDirige   Bureau?        @relation("ChefBureau")
+  brigadeDirigee Brigade?       @relation("ChefBrigade")
+  missionsCrees  OrdreMission[] @relation("CreateurMission")
+  notifications  Notification[]
+
+  @@map("utilisateurs")
+}
+
+// ─────────────────────────────────────────────
+// BUREAUX
+// ─────────────────────────────────────────────
+
+model Bureau {
+  id          String   @id @default(uuid())
+  nom         String
+  description String?
+  actif       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Chef du Bureau
+  chefId      String?       @unique
+  chef        Utilisateur?  @relation("ChefBureau", fields: [chefId], references: [id])
+
+  // Relations
+  brigades    Brigade[]
+
+  @@map("bureaux")
+}
+
+// ─────────────────────────────────────────────
+// BRIGADES
+// ─────────────────────────────────────────────
+
+model Brigade {
+  id        String   @id @default(uuid())
+  nom       String
+  actif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Appartient à un Bureau
+  bureauId  String
+  bureau    Bureau   @relation(fields: [bureauId], references: [id])
+
+  // Chef de Brigade
+  chefId    String?       @unique
+  chef      Utilisateur?  @relation("ChefBrigade", fields: [chefId], references: [id])
+
+  // Relations
+  agents           Agent[]
+  equipes          Equipe[]
+  affectationsZone AffectationZone[]
+  ordresMission    OrdreMission[]
+  plansControle    PlanControle[]
+
+  @@map("brigades")
+}
+
+// ─────────────────────────────────────────────
+// AGENTS
+// ─────────────────────────────────────────────
+
+model Agent {
+  id          String   @id @default(uuid())
+  matricule   String   @unique
+  grade       String
+  disponible  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Lié à un Utilisateur
+  utilisateurId String      @unique
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  // Appartient à une Brigade
+  brigadeId   String
+  brigade     Brigade  @relation(fields: [brigadeId], references: [id])
+
+  // Relations
+  equipesAgent    EquipeAgent[]
+  missionAgents   MissionAgent[]
+  fichesActivite  FicheActivite[]
+
+  @@map("agents")
+}
+
+// ─────────────────────────────────────────────
+// EQUIPES (sous-groupes dans une Brigade)
+// ─────────────────────────────────────────────
+
+model Equipe {
+  id          String   @id @default(uuid())
+  designation String
+  createdAt   DateTime @default(now())
+
+  brigadeId   String
+  brigade     Brigade  @relation(fields: [brigadeId], references: [id])
+
+  chefEquipeId String?
+  // Note: chef peut être un Agent (chef de brigade en terrain)
+
+  agents      EquipeAgent[]
+
+  @@map("equipes")
+}
+
+model EquipeAgent {
+  equipeId  String
+  agentId   String
+  equipe    Equipe @relation(fields: [equipeId], references: [id])
+  agent     Agent  @relation(fields: [agentId], references: [id])
+
+  @@id([equipeId, agentId])
+  @@map("equipe_agents")
+}
+
+// ─────────────────────────────────────────────
+// ZONES DE CONTRÔLE
+// ─────────────────────────────────────────────
+
+model Zone {
+  id                  String  @id @default(uuid())
+  nom                 String
+  description         String?
+  quartier            String
+  densiteCommerciale  Float   @default(1.0)
+  latitude            Float?
+  longitude           Float?
+  polygon             Json?   // [[lat,lng], [lat,lng], ...] coordonnées du périmètre
+  rues                Json?   // ["Rue Okba", "Rue de la Paix", ...] liste des rues
+  actif               Boolean @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  affectations    AffectationZone[]
+  commercants     Commercant[]
+  plansControle   PlanControle[]
+  recommandations Recommandation[]
+  ordresMission   OrdreMission[]
+
+  @@map("zones")
+}
+
+model AffectationZone {
+  id         String   @id @default(uuid())
+  dateDebut  DateTime
+  dateFin    DateTime?
+  actif      Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  brigadeId  String
+  brigade    Brigade  @relation(fields: [brigadeId], references: [id])
+
+  zoneId     String
+  zone       Zone     @relation(fields: [zoneId], references: [id])
+
+  @@map("affectations_zones")
+}
+
+// ─────────────────────────────────────────────
+// COMMERÇANTS
+// ─────────────────────────────────────────────
+
+model Commercant {
+  id                  String       @id @default(uuid())
+  nomCommercial       String
+  nomGerant           String
+  numRegistreCommerce String?
+  typeActivite        TypeActivite
+  adresse             String?
+  telephone           String?
+  latitude            Float?
+  longitude           Float?
+  actif               Boolean      @default(true)
+  // Ajouté depuis terrain ou bureau
+  ajouteDepuisTerrain Boolean      @default(false)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  zoneId    String
+  zone      Zone   @relation(fields: [zoneId], references: [id])
+
+  // Relations
+  fichesActivite FicheActivite[]
+  violations     Violation[]
+
+  @@map("commercants")
+}
+
+// ─────────────────────────────────────────────
+// ORDRES DE MISSION
+// ─────────────────────────────────────────────
+
+model OrdreMission {
+  id             String        @id @default(uuid())
+  reference      String        @unique
+  dateMission    DateTime
+  typeMission    TypeMission
+  objectif       String
+  moyenTransport String        @default("Véhicule de service")
+  notes          String?
+  statut         StatutMission @default(EN_ATTENTE)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Créé par (Chef Service ou Chef Bureau)
+  createurId  String
+  createur    Utilisateur @relation("CreateurMission", fields: [createurId], references: [id])
+
+  // Pour quelle Brigade
+  brigadeId   String
+  brigade     Brigade @relation(fields: [brigadeId], references: [id])
+
+  // Dans quelle Zone
+  zoneId      String
+  zone        Zone    @relation(fields: [zoneId], references: [id])
+
+  // Relations
+  missionAgents  MissionAgent[]
+  fichesActivite FicheActivite[]
+
+  @@map("ordres_mission")
+}
+
+model MissionAgent {
+  ordreMissionId String
+  agentId        String
+  ordreMission   OrdreMission @relation(fields: [ordreMissionId], references: [id])
+  agent          Agent        @relation(fields: [agentId], references: [id])
+
+  @@id([ordreMissionId, agentId])
+  @@map("mission_agents")
+}
+
+// ─────────────────────────────────────────────
+// FICHES D'ACTIVITÉ
+// ─────────────────────────────────────────────
+
+model FicheActivite {
+  id                    String           @id @default(uuid())
+  numConvocation        Int?             // numéro séquentiel auto
+  dateVisite            DateTime         @default(now())
+  natureControle        NatureControle
+  natureInfraction      String?          // nature de l'infraction constatée
+  localisationCommerciale String?        // adresse/localisation commerciale
+  observations          String?
+  resultat              ResultatControle
+  createdAt             DateTime         @default(now())
+
+  ordreMissionId String
+  ordreMission   OrdreMission @relation(fields: [ordreMissionId], references: [id])
+
+  // Agent qui a rempli
+  agentId        String
+  agent          Agent        @relation(fields: [agentId], references: [id])
+
+  commercantId   String
+  commercant     Commercant   @relation(fields: [commercantId], references: [id])
+
+  // Relations
+  violations Violation[]
+
+  @@map("fiches_activite")
+}
+
+// ─────────────────────────────────────────────
+// VIOLATIONS & PV
+// ─────────────────────────────────────────────
+
+model Violation {
+  id           String           @id @default(uuid())
+  typeViolation TypeViolation
+  description  String
+  gravite      GraviteViolation
+  montantAmende Decimal?        @db.Decimal(10, 2)
+  statut       StatutViolation  @default(EN_COURS)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  ficheActiviteId String
+  ficheActivite   FicheActivite @relation(fields: [ficheActiviteId], references: [id])
+
+  commercantId    String
+  commercant      Commercant    @relation(fields: [commercantId], references: [id])
+
+  // Relations
+  pv PvConstatation?
+
+  @@map("violations")
+}
+
+model PvConstatation {
+  id                  String          @id @default(uuid())
+  numeroPv            String          @unique
+  dateEtablissement   DateTime        @default(now())
+  contenu             String
+  
+  // Nouveaux champs pour le PV officiel
+  anneeNaissance      String?
+  lieuNaissance       String?
+  nomPere             String?
+  nomMere             String?
+  adresseDomicile     String?
+  emailCommercant     String?
+  dateRegistreCommerce DateTime?
+  activites           String?
+
+  statutJuridique     StatutJuridique @default(ETABLI)
+  documentPath        String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  violationId  String    @unique
+  violation    Violation @relation(fields: [violationId], references: [id])
+
+  @@map("pv_constatation")
+}
+
+// ─────────────────────────────────────────────
+// PLANS DE CONTRÔLE & RECOMMANDATIONS
+// ─────────────────────────────────────────────
+
+model PlanControle {
+  id              String          @id @default(uuid())
+  semaineDebut    DateTime
+  semaineFin      DateTime
+  periodeSensible PeriodeSensible @default(NORMALE)
+  typeActiviteCible TypeActivite?
+  justification   String?
+  autoGenere      Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+
+  brigadeId String
+  brigade   Brigade @relation(fields: [brigadeId], references: [id])
+
+  zoneId    String
+  zone      Zone    @relation(fields: [zoneId], references: [id])
+
+  @@map("plans_controle")
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id            String      @id @default(uuid())
+  titre         String
+  message       String
+  lu            Boolean     @default(false)
+  type          String      @default("INFO")
+  cibleId       String?     // ID de l'objet lié (ex: mission id)
+  createdAt     DateTime    @default(now())
+
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  @@map("notifications")
+}
+
+model Recommandation {
+  id             String   @id @default(uuid())
+  typeActivite   TypeActivite?
+  scorePriorite  Int      @default(0) // 0-100
+  raison         String
+  dateGeneration DateTime @default(now())
+  traitee        Boolean  @default(false)
+
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id])
+
+  @@map("recommandations")
+}

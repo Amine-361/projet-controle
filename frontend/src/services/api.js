@@ -1,0 +1,20 @@
+import axios from 'axios'
+const api = axios.create({ baseURL: '/api', headers: { 'Content-Type': 'application/json' } })
+api.interceptors.request.use(cfg => { const t = localStorage.getItem('token'); if (t) cfg.headers.Authorization = `Bearer ${t}`; return cfg })
+api.interceptors.response.use(r => r, err => { if (err.response?.status === 401) { localStorage.clear(); window.location.href = '/login' } return Promise.reject(err) })
+export const authAPI = { login: d => api.post('/auth/login', d), getMe: () => api.get('/auth/me'), changerMotDePasse: d => api.put('/auth/changer-mot-de-passe', d) }
+export const bureauAPI = { getAll: () => api.get('/bureaux'), getOne: id => api.get(`/bureaux/${id}`), create: d => api.post('/bureaux', d), update: (id, d) => api.put(`/bureaux/${id}`, d), delete: id => api.delete(`/bureaux/${id}`), assignerBrigades: (id, brigadeIds) => api.put(`/bureaux/${id}/brigades`, { brigadeIds }) }
+export const brigadeAPI = { getAll: () => api.get('/brigades'), getOne: id => api.get(`/brigades/${id}`), create: d => api.post('/brigades', d), update: (id, d) => api.put(`/brigades/${id}`, d), delete: id => api.delete(`/brigades/${id}`) }
+export const agentAPI = { getAll: () => api.get('/agents'), create: d => api.post('/agents', d), update: (id, d) => api.put(`/agents/${id}`, d), delete: id => api.delete(`/agents/${id}`) }
+export const utilisateurAPI = { getAll: () => api.get('/utilisateurs'), create: d => api.post('/utilisateurs', d), update: (id, d) => api.put(`/utilisateurs/${id}`, d), chefsBureauDispo: (excludeId) => api.get('/utilisateurs/chefs-bureau-disponibles', { params: excludeId ? { excludeId } : {} }), chefsBrigadeDispo: (excludeId) => api.get('/utilisateurs/chefs-brigade-disponibles', { params: excludeId ? { excludeId } : {} }) }
+export const zoneAPI = { getAll: () => api.get('/zones'), getOne: id => api.get(`/zones/${id}`), create: d => api.post('/zones', d), update: (id, d) => api.put(`/zones/${id}`, d), delete: id => api.delete(`/zones/${id}`), detect: (lat, lng) => api.get(`/zones/detect/${lat}/${lng}`) }
+export const commercantAPI = { getAll: p => api.get('/commercants', { params: p }), getOne: id => api.get(`/commercants/${id}`), create: d => api.post('/commercants', d), update: (id, d) => api.put(`/commercants/${id}`, d), delete: id => api.delete(`/commercants/${id}`) }
+export const ordreMissionAPI = { getAll: () => api.get('/ordres-mission'), getMesMissions: () => api.get('/ordres-mission/mes-missions'), create: d => api.post('/ordres-mission', d), updateStatut: (id, statut) => api.put(`/ordres-mission/${id}/statut`, { statut }), commencer: id => api.put(`/ordres-mission/${id}/commencer`), getAgentsByBrigade: (brigadeId) => api.get(`/ordres-mission/agents-brigade/${brigadeId}`) }
+export const ficheActiviteAPI = { getAll: p => api.get('/fiches-activite', { params: p }), create: d => api.post('/fiches-activite', d), update: (id, d) => api.put(`/fiches-activite/${id}`, d) }
+export const violationAPI = { getAll: () => api.get('/violations'), create: d => api.post('/violations', d), createPV: (id, d) => api.post(`/violations/${id}/pv`, d) }
+export const planControleAPI = { getAll: () => api.get('/plans-controle'), generer: d => api.post('/plans-controle/generer', d) }
+export const recommandationAPI = { getAll: () => api.get('/recommandations'), generer: () => api.post('/recommandations/generer'), traiter: id => api.put(`/recommandations/${id}/traiter`) }
+export const statistiqueAPI = { dashboard: () => api.get('/statistiques/dashboard') }
+export const journalAPI = { getAll: () => api.get('/journal'), agentsPerf: () => api.get('/journal/agents-perf'), brigadesToday: () => api.get('/journal/brigades-today') }
+export const notificationAPI = { getAll: () => api.get('/notifications'), lire: id => api.put(`/notifications/${id}/lire`), lireTout: () => api.put('/notifications/lire-tout') }
+export default api

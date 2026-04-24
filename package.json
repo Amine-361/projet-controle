@@ -1,0 +1,15 @@
+{
+  "name": "controle-commercial-guelma",
+  "version": "1.0.0",
+  "description": "Système de gestion des brigades de contrôle commercial — Wilaya de Guelma",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "setup": "npm run install:all && cd backend && npm run db:migrate && npm run db:generate && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}
