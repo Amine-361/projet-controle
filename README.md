@@ -1,79 +1,79 @@
-# 🏛️ نظام ذكي لتسيير فرق مراقبة الممارسات التجارية
-## Système Intelligent de Gestion des Brigades — Wilaya de Guelma
+# 🏛️ Système Intelligent de Gestion des Brigades de Contrôle Commercial
+## Wilaya de Guelma
 
 ---
 
-## 🗂️ هيكل المشروع الكامل
+## 🗂️ Structure Complète du Projet
 
 ```
 projet-controle/
 ├── backend/                          ✅ Node.js + Express + Prisma
 │   ├── prisma/
-│   │   ├── schema.prisma             ✅ 15 جدول كامل
-│   │   └── seed.js                   ✅ بيانات أولية قالمة
+│   │   ├── schema.prisma             ✅ 15 Tables complètes
+│   │   └── seed.js                   ✅ Données initiales (Guelma)
 │   ├── src/
-│   │   ├── server.js                 ✅ نقطة الدخول
-│   │   ├── config/prisma.js          ✅ اتصال DB
+│   │   ├── server.js                 ✅ Point d'entrée
+│   │   ├── config/prisma.js          ✅ Connexion DB
 │   │   ├── middleware/
-│   │   │   └── auth.middleware.js    ✅ JWT + RBAC + دور مزدوج
+│   │   │   └── auth.middleware.js    ✅ JWT + RBAC + Rôle Double
 │   │   ├── controllers/
-│   │   │   ├── auth.controller.js    ✅ تسجيل الدخول
-│   │   │   ├── bureau.controller.js  ✅ CRUD مكاتب
-│   │   │   └── brigade.controller.js ✅ CRUD فرق
-│   │   └── routes/                   ✅ 14 مسار API
+│   │   │   ├── auth.controller.js    ✅ Authentification
+│   │   │   ├── bureau.controller.js  ✅ CRUD Bureaux
+│   │   │   └── brigade.controller.js ✅ CRUD Brigades
+│   │   └── routes/                   ✅ 14 Routes API
 │   └── .env
 │
-├── frontend/                         ✅ React + Vite + Ant Design RTL
+├── frontend/                         ✅ React + Vite + Ant Design
 │   └── src/
-│       ├── App.jsx                   ✅ التوجيه الكامل + حماية المسارات
-│       ├── main.jsx                  ✅ ConfigProvider RTL
-│       ├── index.css                 ✅ تصميم موحد
-│       ├── store/authStore.js        ✅ Zustand للمصادقة
-│       ├── services/api.js           ✅ كل طلبات API
-│       ├── utils/constants.js        ✅ ثوابت الترجمة
+│       ├── App.jsx                   ✅ Routage complet + Protection des routes
+│       ├── main.jsx                  ✅ Configuration globale
+│       ├── index.css                 ✅ Design unifié
+│       ├── store/authStore.js        ✅ Zustand pour l'authentification
+│       ├── services/api.js           ✅ Tous les appels API
+│       ├── utils/constants.js        ✅ Constantes de traduction
 │       ├── components/
-│       │   └── MainLayout.jsx        ✅ Sidebar + Header ديناميكي
+│       │   └── MainLayout.jsx        ✅ Sidebar + Header dynamique
 │       └── pages/
-│           ├── LoginPage.jsx         ✅ صفحة الدخول + حسابات تجريبية
-│           ├── DashboardPage.jsx     ✅ لوحة التحكم + رسوم بيانية
-│           ├── BureauxPage.jsx       ✅ إدارة المكاتب
-│           ├── BrigadesPage.jsx      ✅ إدارة الفرق
-│           ├── AgentsPage.jsx        ✅ إدارة الأعوان
-│           ├── ZonesPage.jsx         ✅ مناطق + خريطة Leaflet
-│           ├── CommercantsPage.jsx   ✅ التجار + خريطة + بحث
-│           └── OtherPages.jsx        ✅ مهام + مخالفات + إحصاء + توصيات
+│           ├── LoginPage.jsx         ✅ Page de connexion + Comptes démo
+│           ├── DashboardPage.jsx     ✅ Tableau de bord + Graphiques
+│           ├── BureauxPage.jsx       ✅ Gestion des Bureaux
+│           ├── BrigadesPage.jsx      ✅ Gestion des Brigades
+│           ├── AgentsPage.jsx        ✅ Gestion des Agents
+│           ├── ZonesPage.jsx         ✅ Zones + Carte Leaflet
+│           ├── CommercantsPage.jsx   ✅ Commerçants + Carte + Recherche
+│           └── OtherPages.jsx        ✅ Missions + Violations + Stats + Recommandations
 │
-└── docker-compose.yml               ✅ نشر سريع
+└── docker-compose.yml               ✅ Déploiement rapide
 ```
 
 ---
 
-## 🚀 تشغيل المشروع
+## 🚀 Lancement du Projet
 
-### الطريقة 1: تشغيل محلي
+### Méthode 1 : Lancement Local
 
 ```bash
-# 1. إنشاء قاعدة البيانات PostgreSQL
+# 1. Créer la base de données PostgreSQL
 psql -U postgres -c "CREATE DATABASE controle_commercial_guelma;"
 
 # 2. Backend
 cd backend
 npm install
 cp .env.example .env
-# عدّل DATABASE_URL في .env
+# Modifiez DATABASE_URL dans le fichier .env
 
 npx prisma migrate dev --name init
 npx prisma generate
 node prisma/seed.js
 npm run dev   # → http://localhost:5000
 
-# 3. Frontend (terminal جديد)
+# 3. Frontend (Nouveau terminal)
 cd frontend
 npm install
 npm run dev   # → http://localhost:5173
 ```
 
-### الطريقة 2: Docker (أسهل)
+### Méthode 2 : Docker (Le plus simple)
 
 ```bash
 docker-compose up --build
@@ -83,20 +83,20 @@ docker-compose up --build
 
 ---
 
-## 🔐 حسابات تجريبية
+## 🔐 Comptes de Démonstration
 
-| الدور | البريد | كلمة المرور | الصلاحيات |
+| Rôle | Email | Mot de passe | Permissions |
 |-------|--------|-------------|-----------|
-| رئيس المصلحة | chef.service@commerce-guelma.dz | Admin@2026 | كل شيء |
-| رئيس المكتب | chef.bureau1@commerce-guelma.dz | Bureau@2026 | فرقه + مهامه |
-| رئيس الفرقة | chef.brigade1@commerce-guelma.dz | Brigade@2026 | أعوانه + ميدان |
-| عون | agent1@commerce-guelma.dz | Agent@2026 | ميدان فقط |
+| Chef de Service | chef.service@commerce-guelma.dz | Admin@2026 | Tout accès |
+| Chef de Bureau | chef.bureau1@commerce-guelma.dz | Bureau@2026 | Ses brigades + Ses missions |
+| Chef de Brigade | chef.brigade1@commerce-guelma.dz | Brigade@2026 | Ses agents + Terrain |
+| Agent | agent1@commerce-guelma.dz | Agent@2026 | Terrain uniquement |
 
 ---
 
-## 📡 API — 40+ Endpoint
+## 📡 API — 40+ Endpoints
 
-| الفئة | عدد الـ Routes |
+| Catégorie | Nombre de Routes |
 |-------|---------------|
 | Auth | 3 |
 | Bureaux | 6 |
@@ -114,23 +114,23 @@ docker-compose up --build
 
 ---
 
-## 🎯 الميزات الرئيسية
+## 🎯 Fonctionnalités Principales
 
-✅ نظام مصادقة JWT مع RBAC 4 مستويات
-✅ دور مزدوج لرئيس الفرقة (مكتب + ميدان)
-✅ إدارة ديناميكية كاملة لكل الكيانات
-✅ خريطة تفاعلية لقالمة (Leaflet + OpenStreetMap)
-✅ إضافة التجار من الميدان أو الإدارة
-✅ توليد أوامر المهام برقم مرجعي تلقائي
-✅ نظام توصيات ذكي موسمي + تحليلي
-✅ توليد خطط مراقبة أسبوعية تلقائية
-✅ لوحة إحصائيات مع رسوم بيانية Recharts
-✅ واجهة عربية RTL كاملة مع Ant Design
-✅ Responsive يعمل على موبايل وحاسوب
+✅ Système d'authentification JWT avec RBAC (4 niveaux)
+✅ Rôle double pour le chef de brigade (Bureau + Terrain)
+✅ Gestion dynamique complète de toutes les entités
+✅ Carte interactive de Guelma (Leaflet + OpenStreetMap)
+✅ Ajout des commerçants depuis le terrain ou l'administration
+✅ Génération des ordres de mission avec référence automatique
+✅ Système de recommandations intelligent (Saisonnier + Analytique)
+✅ Génération automatique de plans de contrôle hebdomadaires
+✅ Tableau de bord analytique avec graphiques Recharts
+✅ Interface moderne avec Ant Design
+✅ Design Responsive (Mobile & Desktop)
 
 ---
 
-## 🗄️ قاعدة البيانات (15 جدول)
+## 🗄️ Base de Données (15 Tables)
 
 utilisateurs → bureaux → brigades → agents → equipes
 zones → affectations_zones → commercants

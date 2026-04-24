@@ -19,9 +19,9 @@ enum Role {
 }
 
 enum TypeMission {
-  PLAINTE        // شكوى
-  ORDRE_MINISTERE // أمر من الوزارة
-  ROUTINE        // مراقبة عادية
+  PLAINTE        // Plainte
+  ORDRE_MINISTERE // Ordre du Ministère
+  ROUTINE        // Contrôle de routine
 }
 
 enum StatutMission {
