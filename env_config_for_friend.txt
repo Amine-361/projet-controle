@@ -1,0 +1,15 @@
+# Configuration pour le projet Controle Commercial
+# À copier dans : /backend/.env
+
+DATABASE_URL="postgresql://postgres:postgres123@postgres:5432/controle_commercial_guelma"
+JWT_SECRET="votre_secret_jwt_tres_long_et_securise"
+JWT_EXPIRES_IN="7d"
+PORT=5000
+NODE_ENV=development
+FRONTEND_URL="http://localhost:5173"
+
+# Configuration Email (SMTP)
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=587
+SMTP_USER="tt989652@gmail.com"
+SMTP_PASS="pveb dzmj zgrj jmdt"
